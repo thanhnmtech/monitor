@@ -27,7 +27,7 @@ import { useEffect } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import { pb } from "@/lib/api"
 import { BatteryState, ConnectionType, connectionTypeLabels, MeterState, Os, SystemStatus } from "@/lib/enums"
-import { $upSystems, $userSettings } from "@/lib/stores"
+import { $alerts, $upSystems, $userSettings } from "@/lib/stores"
 import { sortableHeader } from "@/components/ui/data-table-settings"
 import {
 	cn,
@@ -42,7 +42,7 @@ import {
 } from "@/lib/utils"
 import { batteryStateTranslations } from "@/lib/i18n"
 import { connectedWiFi, primaryWiFi, primaryWiFiSignal, wifiNetworkName, wifiSignalState } from "@/lib/wifi"
-import type { SystemRecord, WiFi } from "@/types"
+import type { AlertRecord, SystemRecord, WiFi } from "@/types"
 import AlertButton from "../alerts/alert-button"
 import { $router, Link } from "../router"
 import { getDistro } from "../ui/distro-icons"
@@ -103,11 +103,62 @@ export function useLoadOsDetails() {
 }
 
 const STATUS_COLORS = {
-	[SystemStatus.Up]: "bg-green-500",
-	[SystemStatus.Down]: "bg-red-500",
-	[SystemStatus.Paused]: "bg-primary/40",
-	[SystemStatus.Pending]: "bg-yellow-500",
+	[SystemStatus.Up]: "bg-tier-ok",
+	[SystemStatus.Down]: "bg-tier-down",
+	[SystemStatus.Paused]: "bg-foreground/30",
+	[SystemStatus.Pending]: "bg-tier-watch",
 } as const
+
+/** Meters stay in the neutral ink until a threshold moves them up a warning tier */
+const METER_COLORS = {
+	[MeterState.Good]: "bg-meter",
+	[MeterState.Warn]: "bg-tier-watch",
+	[MeterState.Crit]: "bg-tier-warning",
+} as const
+
+export type SystemTier = "down" | "warning" | "watch" | undefined
+
+/**
+ * Warning tier of a system, used to tint its row: down, then a triggered alert or a meter past the
+ * critical threshold, then a system that hasn't connected yet. Healthy and paused systems have none.
+ */
+export function getSystemTier(system: SystemRecord, alerts?: Map<string, AlertRecord>, colorCrit = 90): SystemTier {
+	if (system.status === SystemStatus.Down) {
+		return "down"
+	}
+	if (system.status === SystemStatus.Pending) {
+		return "watch"
+	}
+	if (system.status !== SystemStatus.Up) {
+		return undefined
+	}
+	for (const alert of alerts?.values() ?? []) {
+		if (alert.triggered) {
+			return "warning"
+		}
+	}
+	const { cpu = 0, mp = 0, dp = 0 } = system.info
+	return Math.max(cpu, mp, dp) >= colorCrit ? "warning" : undefined
+}
+
+/** Warning tier of a system from its status, triggered alerts and meters */
+export function useSystemTier(system: SystemRecord): SystemTier {
+	const alerts = useStore($alerts, { keys: [system.id] })
+	const { colorCrit } = useStore($userSettings, { keys: ["colorCrit"] })
+	return getSystemTier(system, alerts[system.id], colorCrit)
+}
+
+const TIER_DOT_COLORS = {
+	down: "bg-tier-down",
+	warning: "bg-tier-warning",
+	watch: "bg-tier-watch",
+} as const
+
+/** Status dot that takes its row's tier ink, so the dot and the row tint always agree */
+export function SystemStatusDot({ system }: { system: SystemRecord }) {
+	const tier = useSystemTier(system)
+	return <IndicatorDot system={system} className={tier && TIER_DOT_COLORS[tier]} />
+}
 
 /** Rank of the updates dot color for sorting: 2 security (red), 1 regular (yellow), 0 up to date (green), -1 no data */
 function getUpdatesRank(pu: SystemRecord["info"]["pu"]): number {
@@ -182,7 +233,7 @@ export function SystemsTableColumns(viewMode: "table" | "grid"): ColumnDef<Syste
 				return (
 					<>
 						<span className="flex gap-2 items-center font-medium text-sm text-nowrap md:ps-1">
-							<IndicatorDot system={info.row.original} />
+							<SystemStatusDot system={info.row.original} />
 							<Link
 								href={linkUrl}
 								tabIndex={-1}
@@ -287,9 +338,7 @@ export function SystemsTableColumns(viewMode: "table" | "grid"): ColumnDef<Syste
 					<div className="flex items-center gap-[.35em] w-full tabular-nums tracking-tight">
 						<span
 							className={cn("inline-block size-2 rounded-full me-0.5", {
-								[STATUS_COLORS[SystemStatus.Up]]: threshold === MeterState.Good,
-								[STATUS_COLORS[SystemStatus.Pending]]: threshold === MeterState.Warn,
-								[STATUS_COLORS[SystemStatus.Down]]: threshold === MeterState.Crit,
+								[METER_COLORS[threshold]]: status === SystemStatus.Up,
 								[STATUS_COLORS[SystemStatus.Paused]]: status !== SystemStatus.Up,
 							})}
 						/>
@@ -323,10 +372,10 @@ export function SystemsTableColumns(viewMode: "table" | "grid"): ColumnDef<Syste
 					return (
 						<div className="flex flex-col gap-0.5 tabular-nums whitespace-nowrap">
 							<span>
-								<span className="text-chart-5">↑</span> {format(bs)}
+								<span className="text-muted-foreground">↑</span> {format(bs)}
 							</span>
 							<span>
-								<span className="text-chart-2">↓</span> {format(br)}
+								<span className="text-muted-foreground">↓</span> {format(br)}
 							</span>
 						</div>
 					)
@@ -757,14 +806,18 @@ function TableCellWithMeter(info: CellContext<SystemRecord, unknown>) {
 		"h-full",
 		// a tag group's average only includes systems that are up
 		(!info.row.getIsGrouped() && info.row.original.status !== SystemStatus.Up && STATUS_COLORS.paused) ||
-			(threshold === MeterState.Good && STATUS_COLORS.up) ||
-			(threshold === MeterState.Warn && STATUS_COLORS.pending) ||
-			STATUS_COLORS.down
+			METER_COLORS[threshold]
 	)
 	return (
-		<div className="flex gap-2 items-center tabular-nums tracking-tight w-full min-w-0">
+		<div
+			className={cn(
+				"flex gap-2 items-center tabular-nums tracking-tight w-full min-w-0",
+				// a system that is not up only has stale values
+				!info.row.getIsGrouped() && info.row.original.status !== SystemStatus.Up && "text-muted-foreground"
+			)}
+		>
 			<span className="min-w-8 shrink-0">{decimalString(val, val >= 10 ? 1 : 2)}%</span>
-			<span className="flex-1 min-w-8 grid bg-muted h-[1em] rounded-sm overflow-hidden">
+			<span className="flex-1 min-w-8 grid bg-foreground/12 h-2 rounded-full overflow-hidden">
 				<span className={meterClass} style={{ width: `${val}%` }}></span>
 			</span>
 		</div>
@@ -782,12 +835,7 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 
 	function getIndicatorColor(pct: number) {
 		const threshold = getMeterStateByThresholds(pct, colorWarn, colorCrit)
-		return (
-			(status !== SystemStatus.Up && STATUS_COLORS.paused) ||
-			(threshold === MeterState.Good && STATUS_COLORS.up) ||
-			(threshold === MeterState.Warn && STATUS_COLORS.pending) ||
-			STATUS_COLORS.down
-		)
+		return (status !== SystemStatus.Up && STATUS_COLORS.paused) || METER_COLORS[threshold]
 	}
 
 	function getMeterClass(pct: number) {
@@ -795,7 +843,7 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 	}
 
 	// Extra disk indicators (max 3 dots - one per state if any disk exists in range)
-	const stateColors = [STATUS_COLORS.up, STATUS_COLORS.pending, STATUS_COLORS.down]
+	const stateColors = [METER_COLORS[MeterState.Good], METER_COLORS[MeterState.Warn], METER_COLORS[MeterState.Crit]]
 	const extraDiskIndicators =
 		status !== SystemStatus.Up
 			? []
@@ -811,9 +859,14 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 					tabIndex={-1}
 					className="flex flex-col gap-0.5 w-full relative z-10"
 				>
-					<div className="flex gap-2 items-center tabular-nums tracking-tight">
+					<div
+						className={cn(
+							"flex gap-2 items-center tabular-nums tracking-tight",
+							status !== SystemStatus.Up && "text-muted-foreground"
+						)}
+					>
 						<span className="min-w-8 shrink-0">{decimalString(rootDiskPct, rootDiskPct >= 10 ? 1 : 2)}%</span>
-						<span className="flex-1 min-w-8 flex items-center gap-0.5 px-1 justify-end bg-muted h-[1em] rounded-sm overflow-hidden relative">
+						<span className="flex-1 min-w-8 flex items-center gap-0.5 px-0.5 justify-end bg-foreground/12 h-2 rounded-full overflow-hidden relative">
 							{/* Root disk */}
 							<span
 								className={cn("absolute inset-0", getMeterClass(rootDiskPct))}
@@ -821,10 +874,7 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 							></span>
 							{/* Extra disk indicators */}
 							{extraDiskIndicators.map((color) => (
-								<span
-									key={color}
-									className={cn("size-1.5 rounded-full shrink-0 outline-[0.5px] outline-muted", color)}
-								/>
+								<span key={color} className={cn("size-1.5 rounded-full shrink-0 outline-1 outline-card", color)} />
 							))}
 						</span>
 					</div>
@@ -838,7 +888,7 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 						</div>
 						<div className="flex gap-2 items-center tabular-nums text-xs">
 							<span className="min-w-7">{decimalString(rootDiskPct, rootDiskPct >= 10 ? 1 : 2)}%</span>
-							<span className="flex-1 min-w-12 grid bg-muted h-2.5 rounded-sm overflow-hidden">
+							<span className="flex-1 min-w-12 grid bg-foreground/12 h-2 rounded-full overflow-hidden">
 								<span className={getMeterClass(rootDiskPct)} style={{ width: `${rootDiskPct}%` }}></span>
 							</span>
 						</div>
@@ -851,7 +901,7 @@ function DiskCellWithMultiple(info: CellContext<SystemRecord, unknown>) {
 								</div>
 								<div className="flex gap-2 items-center tabular-nums text-xs">
 									<span className="min-w-7">{decimalString(pct, pct >= 10 ? 1 : 2)}%</span>
-									<span className="flex-1 min-w-12 grid bg-muted h-2.5 rounded-sm overflow-hidden">
+									<span className="flex-1 min-w-12 grid bg-foreground/12 h-2 rounded-full overflow-hidden">
 										<span className={getMeterClass(pct)} style={{ width: `${pct}%` }}></span>
 									</span>
 								</div>
@@ -871,8 +921,8 @@ function WiFiSignal({ wifi, className }: { wifi: WiFi; className?: ClassValue })
 			<span
 				className={cn("block size-2 rounded-full shrink-0", {
 					[STATUS_COLORS[SystemStatus.Up]]: state === MeterState.Good,
-					[STATUS_COLORS[SystemStatus.Pending]]: state === MeterState.Warn,
-					[STATUS_COLORS[SystemStatus.Down]]: state === MeterState.Crit,
+					[METER_COLORS[MeterState.Warn]]: state === MeterState.Warn,
+					[METER_COLORS[MeterState.Crit]]: state === MeterState.Crit,
 					[STATUS_COLORS[SystemStatus.Paused]]: state === undefined,
 				})}
 			/>

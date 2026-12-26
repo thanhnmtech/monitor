@@ -213,7 +213,7 @@ const GuestsTable = memo(function GuestsTable({
 	}
 
 	return (
-		<div className="max-w-full relative overflow-auto border rounded-md">
+		<div className="max-w-full relative overflow-auto border-y">
 			<table className="text-sm w-full h-full text-nowrap">
 				<TableHeader className="sticky top-0 z-50 w-full border-b-2">
 					{table.getHeaderGroups().map((headerGroup) => (

@@ -170,14 +170,14 @@ export function sortableHeader<TData, TValue>({ column }: HeaderContext<TData, T
 		</>
 	)
 	if (!column.getCanSort()) {
-		return <span className="h-9 px-3 flex items-center gap-2">{content}</span>
+		return <span className="h-8 px-3 flex items-center gap-2">{content}</span>
 	}
 	const sorted = column.getIsSorted()
 	return (
 		<Button
 			className={cn(
-				"h-9 px-3 flex items-center gap-2 duration-50",
-				sorted && "bg-accent/70 light:bg-accent text-accent-foreground/90"
+				"h-8 px-3 flex items-center gap-2 font-semibold duration-50 hover:bg-card/70",
+				sorted && "bg-card hover:bg-card text-foreground"
 			)}
 			variant="ghost"
 			onClick={() => column.toggleSorting(sorted === "asc")}

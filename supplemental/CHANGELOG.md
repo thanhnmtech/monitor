@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Redesign the web UI: navy and chart-paper theme, warning-tier row tints for systems with problems, Source Sans 3, and rebrand to Monitor
+
 - Add a disk I/O chart and Disk Read / Disk Write table columns for containers (#2130)
 
 - Fix the Windows agent not falling back to the default sensors when LibreHardwareMonitor finds none (#3090)

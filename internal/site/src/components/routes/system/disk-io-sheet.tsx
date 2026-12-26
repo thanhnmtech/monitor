@@ -133,7 +133,7 @@ export default memo(function DiskIOSheet({
 								{
 									label: t`Write`,
 									dataKey: writeFn,
-									color: 3,
+									color: "var(--chart-io-write)",
 									opacity: 0.4,
 									stackId: 0,
 									order: 0,
@@ -141,7 +141,7 @@ export default memo(function DiskIOSheet({
 								{
 									label: t`Read`,
 									dataKey: readFn,
-									color: 1,
+									color: 4,
 									opacity: 0.4,
 									stackId: 0,
 									order: 1,
@@ -184,7 +184,7 @@ export default memo(function DiskIOSheet({
 								{
 									label: t`Write`,
 									dataKey: writeTimeFn,
-									color: 3,
+									color: "var(--chart-io-write)",
 									opacity: 0.4,
 									stackId: 0,
 									order: 0,
@@ -192,7 +192,7 @@ export default memo(function DiskIOSheet({
 								{
 									label: t`Read`,
 									dataKey: readTimeFn,
-									color: 1,
+									color: 4,
 									opacity: 0.4,
 									stackId: 0,
 									order: 1,
@@ -220,7 +220,7 @@ export default memo(function DiskIOSheet({
 									{
 										label: queueDepthTranslation,
 										dataKey: weightedIOFn,
-										color: 1,
+										color: 4,
 										opacity: 0.4,
 									},
 								]}
@@ -250,7 +250,7 @@ export default memo(function DiskIOSheet({
 									{
 										label: t`Write`,
 										dataKey: wAwaitFn,
-										color: 3,
+										color: "var(--chart-io-write)",
 										opacity: 0.3,
 									},
 									{

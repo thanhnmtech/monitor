@@ -104,7 +104,7 @@ const columns: ColumnDef<ZfsPoolRecord>[] = [
 		cell: ({ getValue }) => {
 			const type = getValue() as string
 			return (
-				<Badge variant="outline" className={cn("border-transparent", type === "ZFS" ? "bg-blue-200 text-blue-800" : "bg-yellow-200 text-yellow-800")}>
+				<Badge variant="outline" className={cn("border-transparent", type === "ZFS" ? "bg-secondary text-secondary-foreground" : "bg-tier-watch-tint text-tier-watch-ink")}>
 					{type}
 				</Badge>
 			)
@@ -179,7 +179,7 @@ const columns: ColumnDef<ZfsPoolRecord>[] = [
 function VdevTable({ vdevs }: { vdevs: ZfsVdev[] }) {
 	if (!vdevs?.length) return null
 	return (
-		<div className="overflow-x-auto rounded-md border">
+		<div className="overflow-x-auto border-y">
 			<Table>
 				<TableHeader>
 					<TableRow>
@@ -200,19 +200,19 @@ function VdevTable({ vdevs }: { vdevs: ZfsVdev[] }) {
 								</Badge>
 							</TableCell>
 							<TableCell
-								className={cn("text-right tabular-nums", (vdev.readErrs ?? 0) > 0 && "text-red-600 dark:text-red-400")}
+								className={cn("text-right tabular-nums", (vdev.readErrs ?? 0) > 0 && "text-tier-down-ink")}
 							>
 								{vdev.readErrs ?? 0}
 							</TableCell>
 							<TableCell
-								className={cn("text-right tabular-nums", (vdev.writeErrs ?? 0) > 0 && "text-red-600 dark:text-red-400")}
+								className={cn("text-right tabular-nums", (vdev.writeErrs ?? 0) > 0 && "text-tier-down-ink")}
 							>
 								{vdev.writeErrs ?? 0}
 							</TableCell>
 							<TableCell
 								className={cn(
 									"text-right tabular-nums",
-									(vdev.checksumErrs ?? 0) > 0 && "text-red-600 dark:text-red-400"
+									(vdev.checksumErrs ?? 0) > 0 && "text-tier-down-ink"
 								)}
 							>
 								{vdev.checksumErrs ?? 0}
@@ -656,7 +656,7 @@ export default function ZfsTable({ systemId }: { systemId?: string }) {
 						</div>
 					</div>
 				</CardHeader>
-				<div className="h-min max-h-[calc(100dvh-17rem)] max-w-full relative overflow-auto rounded-md border">
+				<div className="h-min max-h-[calc(100dvh-17rem)] max-w-full relative overflow-auto border-y">
 					<Table>
 						<TableHeader className="sticky top-0 z-50 w-full border-b-2">
 							{table.getHeaderGroups().map((headerGroup) => (

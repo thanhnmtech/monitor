@@ -472,7 +472,7 @@ const NetworkMonitorsTable = memo(function NetworkMonitorTable({
 	}, [])
 
 	return (
-		<div className="max-w-full relative overflow-auto border rounded-md">
+		<div className="max-w-full relative overflow-auto border-y">
 			<table className="text-sm w-full h-full text-nowrap">
 				<NetworkMonitorTableHead table={table} />
 				<TableBody>
@@ -556,7 +556,7 @@ const NetworkMonitorTableRow = memo(function NetworkMonitorTableRow({
 		<TableRow
 			data-state={isSelected && "selected"}
 			className={cn("cursor-pointer transition-opacity", {
-				"opacity-50": system?.status === SystemStatus.Paused,
+				"text-muted-foreground": system?.status === SystemStatus.Paused,
 			})}
 			onClick={() => openSheet(row.original)}
 		>

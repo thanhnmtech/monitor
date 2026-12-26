@@ -340,7 +340,7 @@ const SectionTable = memo(({ fingerprints = [] }: { fingerprints: FingerprintRec
 		[t]
 	)
 	return (
-		<div className="rounded-md border overflow-hidden w-full mt-4">
+		<div className="border-y overflow-hidden w-full mt-4">
 			<Table>
 				<TableHeader>
 					<tr className="border-border/50">

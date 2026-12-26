@@ -92,13 +92,13 @@ export function ZfsPoolIOChart({ systemData, poolName }: { systemData: SystemDat
 					{
 						label: t({ message: "Write", comment: "Disk write" }),
 						dataKey: poolWrite(poolName),
-						color: 3,
+						color: "var(--chart-io-write)",
 						opacity: 0.3,
 					},
 					{
 						label: t({ message: "Read", comment: "Disk read" }),
 						dataKey: poolRead(poolName),
-						color: 1,
+						color: 4,
 						opacity: 0.3,
 					},
 				]}

@@ -625,7 +625,7 @@ const SmartDevicesTable = memo(function SmartDevicesTable({
 	openSheet: (disk: SmartDeviceRecord) => void
 }) {
 	return (
-		<div className="max-w-full relative overflow-auto rounded-md border">
+		<div className="max-w-full relative overflow-auto border-y">
 			<table className="w-full text-sm text-nowrap">
 				<SmartTableHead table={table} />
 				<TableBody>
