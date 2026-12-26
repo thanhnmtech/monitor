@@ -41,21 +41,19 @@ export function AlertBannerSheet({
 	const { t } = useLingui()
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<Alert variant="destructive" className={cn("flex items-center gap-3 py-3 max-sm:flex-wrap", className)}>
+			<Alert variant="warning" className={cn("flex items-center gap-3 py-3 max-sm:flex-wrap", className)}>
 				<div className="flex items-center gap-3 flex-1 min-w-0">
 					<Icon className="size-5 shrink-0" />
 					<div className="min-w-0">
 						<AlertTitle className="m-0">{title}</AlertTitle>
-						{description && (
-							<AlertDescription className="text-destructive/80 dark:text-red-400/80">{description}</AlertDescription>
-						)}
+						{description && <AlertDescription className="text-tier-warning-ink/85">{description}</AlertDescription>}
 					</div>
 				</div>
 				<SheetTrigger asChild>
 					<Button
 						variant="outline"
 						size="sm"
-						className="shrink-0 bg-transparent border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive dark:text-red-400 dark:hover:bg-destructive/15 dark:hover:text-red-400 max-sm:w-full max-sm:order-last"
+						className="shrink-0 bg-transparent border-tier-warning/60 text-tier-warning-ink hover:bg-tier-warning/15 hover:text-tier-warning-ink max-sm:w-full max-sm:order-last"
 					>
 						{buttonLabel ?? <Trans>View details</Trans>}
 						<ChevronRightIcon className="size-4 ms-1 -me-1" />
@@ -65,7 +63,7 @@ export function AlertBannerSheet({
 					<IconButton
 						label={t`Dismiss`}
 						onClick={onDismiss}
-						className="shrink-0 -me-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive dark:text-red-400 dark:hover:bg-destructive/15 dark:hover:text-red-400"
+						className="shrink-0 -me-1.5 text-tier-warning-ink hover:bg-tier-warning/15 hover:text-tier-warning-ink"
 					>
 						<XIcon className="size-4" />
 					</IconButton>
@@ -102,7 +100,7 @@ export function AlertBannerSheetItem({
 			onClick={onClick}
 			className="group flex items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/60"
 		>
-			<div className="rounded-md bg-destructive/10 p-2 text-destructive dark:text-red-400 shrink-0">
+			<div className="rounded-md bg-tier-warning-tint p-2 text-tier-warning-ink shrink-0">
 				<Icon className="size-4" />
 			</div>
 			<div className="min-w-0 flex-1">

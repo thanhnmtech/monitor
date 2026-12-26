@@ -9,8 +9,8 @@ const alertVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-background text-foreground [&>svg]:text-foreground",
-				destructive:
-					"bg-destructive/5 border-destructive/50 text-destructive dark:bg-destructive/6 dark:text-red-400 dark:border-destructive/50 [&>svg]:text-destructive dark:[&>svg]:text-red-400",
+				warning: "bg-tier-warning-tint border-tier-warning/60 text-tier-warning-ink [&>svg]:text-tier-warning-ink",
+				destructive: "bg-tier-down-tint border-tier-down/50 text-tier-down-ink [&>svg]:text-tier-down-ink",
 			},
 		},
 		defaultVariants: {

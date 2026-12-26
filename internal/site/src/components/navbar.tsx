@@ -52,7 +52,7 @@ export default function Navbar() {
 	const hasProxmox = useStore($hasProxmox)
 
 	return (
-		<div className="flex items-center h-14 md:h-16 bg-card px-4 pe-3 sm:px-6 border border-border/60 bt-0 rounded-md my-4">
+		<div className="shell flex items-center h-14 bg-shell px-4 pe-3 sm:px-5 rounded-lg my-4">
 			<Suspense>
 				<CommandPalette open={commandPaletteOpen} setOpen={setCommandPaletteOpen} />
 			</Suspense>
@@ -64,11 +64,11 @@ export default function Navbar() {
 				className="p-2 ps-0 me-3 group"
 				onMouseEnter={runOnce(() => import("@/components/routes/home"))}
 			>
-				<Logo className="h-[1.2rem] md:h-5 fill-foreground" />
+				<Logo className="text-[1.35rem]" />
 			</Link>
 			<Button
 				variant="outline"
-				className="hidden md:block text-sm text-muted-foreground px-4"
+				className="hidden md:block h-9 text-sm text-muted-foreground px-3.5"
 				onClick={() => setCommandPaletteOpen(true)}
 			>
 				<span className="flex items-center">
@@ -267,7 +267,11 @@ export default function Navbar() {
 					</DropdownMenuContent>
 				</DropdownMenu>
 				{!isReadOnlyUser() && (
-					<Button variant="outline" className="flex gap-1 ms-2" onClick={() => setAddSystemDialogOpen(true)}>
+					<Button
+						variant="outline"
+						className="flex gap-1 ms-2 h-9 font-semibold"
+						onClick={() => setAddSystemDialogOpen(true)}
+					>
 						<PlusIcon className="h-4 w-4 -ms-1" />
 						<Trans>Add System</Trans>
 					</Button>

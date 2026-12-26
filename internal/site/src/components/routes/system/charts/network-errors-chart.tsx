@@ -25,8 +25,8 @@ const contentFormatter = ({ value }: { value: number }) => decimalString(value, 
 /** Series in the order they are shown, with their index in `nie` */
 function getSeries(os?: Os) {
 	const series = [
-		{ index: 1, label: t`Errors Received`, color: 2 },
-		{ index: 0, label: t`Errors Sent`, color: 5 },
+		{ index: 1, label: t`Errors Received`, color: "var(--chart-net-rx)" },
+		{ index: 0, label: t`Errors Sent`, color: "var(--chart-net-tx)" },
 		{ index: 3, label: t`Discards Received`, color: 1 },
 		{ index: 2, label: t`Discards Sent`, color: 3 },
 	]

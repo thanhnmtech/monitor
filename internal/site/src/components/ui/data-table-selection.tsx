@@ -39,7 +39,7 @@ export function SelectFilteredRowsCheckbox<TData>({ table }: { table: Table<TDat
 
 /** Red outline for a toolbar Delete button. Solid red is kept for the confirm dialog. */
 export const selectionDeleteClassName =
-	"border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive dark:text-red-400 dark:hover:bg-destructive/15 dark:hover:text-red-400"
+	"border-tier-down/50 text-tier-down-ink hover:bg-tier-down/12 hover:text-tier-down-ink"
 
 /** Bulk action bar shown while rows are selected. Fixed to the bottom on small screens. */
 export function SelectionToolbar({

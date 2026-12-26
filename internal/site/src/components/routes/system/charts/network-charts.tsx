@@ -56,7 +56,7 @@ export function BandwidthChart({
 							}
 							return data?.stats?.b?.[0] ?? (data?.stats?.ns ?? 0) * 1024 * 1024
 						},
-						color: 5,
+						color: "var(--chart-net-tx)",
 						opacity: 0.2,
 					},
 					{
@@ -67,7 +67,7 @@ export function BandwidthChart({
 							}
 							return data?.stats?.b?.[1] ?? (data?.stats?.nr ?? 0) * 1024 * 1024
 						},
-						color: 2,
+						color: "var(--chart-net-rx)",
 						opacity: 0.2,
 					},
 				]

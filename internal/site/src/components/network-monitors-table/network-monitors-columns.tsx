@@ -50,11 +50,11 @@ import {
 const certExpiryDotColors = { ok: "bg-green-500", warning: "bg-yellow-500", critical: "bg-red-500" }
 
 const protocolColors: Record<string, string> = {
-	icmp: "bg-blue-500/15! text-blue-600 dark:text-blue-400",
-	tcp: "bg-purple-500/15! text-purple-600 dark:text-purple-400",
-	http: "bg-teal-500/15! text-teal-700 dark:text-teal-400",
-	https: "bg-green-500/15! text-green-700 dark:text-green-400",
-	dns: "bg-amber-500/15! text-amber-600 dark:text-amber-400",
+	icmp: "bg-secondary! text-secondary-foreground",
+	tcp: "bg-secondary! text-secondary-foreground",
+	http: "bg-secondary! text-secondary-foreground",
+	https: "bg-secondary! text-secondary-foreground",
+	dns: "bg-secondary! text-secondary-foreground",
 	// HTTP monitors that skip TLS certificate verification
 	insecure: "bg-orange-500/15! text-orange-600 dark:text-orange-400",
 }

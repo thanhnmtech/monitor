@@ -238,7 +238,7 @@ const AllSystemdTable = memo(function AllSystemdTable({
 	}
 
 	return (
-		<div className="max-w-full relative overflow-auto border rounded-md">
+		<div className="max-w-full relative overflow-auto border-y">
 			<table className="text-sm w-full h-full text-nowrap">
 				<SystemdTableHead table={table} />
 				<TableBody>

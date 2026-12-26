@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "twemojicountryflags",
+        "createdAt": "2026-12-25T23:54:53.041Z",
+        "reason": "agent decided: pre-existing country-flag emoji polyfill font limited to U+1F1E6-1F1FF, not a UI typeface"
+      }
+    ]
+  }
+}

@@ -244,9 +244,9 @@ export function UserAuthForm({
 									autoComplete="email"
 									autoCorrect="off"
 									disabled={isLoading || isOauthLoading}
-									className={cn("ps-9", errors?.email && "border-red-500")}
+									className={cn("ps-9", errors?.email && "border-tier-down")}
 								/>
-								{errors?.email && <p className="px-1 text-xs text-red-600">{errors.email}</p>}
+								{errors?.email && <p className="px-1 text-xs text-tier-down-ink">{errors.email}</p>}
 							</div>
 							<div className="grid gap-1 relative">
 								<LockIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -261,9 +261,9 @@ export function UserAuthForm({
 									type="password"
 									autoComplete="current-password"
 									disabled={isLoading || isOauthLoading}
-									className={cn("ps-9", errors?.password && "border-red-500")}
+									className={cn("ps-9", errors?.password && "border-tier-down")}
 								/>
-								{errors?.password && <p className="px-1 text-xs text-red-600">{errors.password}</p>}
+								{errors?.password && <p className="px-1 text-xs text-tier-down-ink">{errors.password}</p>}
 							</div>
 							{isFirstRun && (
 								<div className="grid gap-1 relative">
@@ -279,9 +279,11 @@ export function UserAuthForm({
 										type="password"
 										autoComplete="current-password"
 										disabled={isLoading || isOauthLoading}
-										className={cn("ps-9", errors?.password && "border-red-500")}
+										className={cn("ps-9", errors?.password && "border-tier-down")}
 									/>
-									{errors?.passwordConfirm && <p className="px-1 text-xs text-red-600">{errors.passwordConfirm}</p>}
+									{errors?.passwordConfirm && (
+										<p className="px-1 text-xs text-tier-down-ink">{errors.passwordConfirm}</p>
+									)}
 								</div>
 							)}
 							<button className={cn(buttonVariants())} disabled={isLoading}>
@@ -365,7 +367,7 @@ export function UserAuthForm({
 						</DialogHeader>
 						<div className="text-primary/70 text-[0.95em] contents">
 							<p>
-								<Trans>Beszel supports OpenID Connect and many OAuth2 authentication providers.</Trans>
+								<Trans>Monitor supports OpenID Connect and many OAuth2 authentication providers.</Trans>
 							</p>
 							<p>
 								<Trans>

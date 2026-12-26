@@ -56,7 +56,7 @@ import AlertButton from "../alerts/alert-button"
 import { $router, Link } from "../router"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card"
 import { ActionsButton } from "../system-actions-button"
-import { SystemsTableColumns, IndicatorDot, useLoadOsDetails } from "./systems-table-columns"
+import { SystemStatusDot, SystemsTableColumns, useLoadOsDetails, useSystemTier } from "./systems-table-columns"
 import { SystemTags } from "../tags/tag-badge"
 import { TagFilterMenu } from "../tags/tag-filter-menu"
 import { getUngroupedTags, TagGroupBar, TagGroupLabel } from "../tags/tag-group-label"
@@ -65,6 +65,20 @@ type ViewMode = "table" | "grid"
 type StatusFilter = "all" | SystemRecord["status"]
 
 const preloadSystemDetail = runOnce(() => import("@/components/routes/system.tsx"))
+
+/** Row tint per warning tier. Healthy rows have none, so the tinted ones are read first. */
+const TIER_ROW_CLASS = {
+	down: "bg-tier-down-tint hover:bg-tier-down-tint/75 dark:hover:bg-tier-down-tint/75",
+	warning: "bg-tier-warning-tint hover:bg-tier-warning-tint/75 dark:hover:bg-tier-warning-tint/75",
+	watch: "bg-tier-watch-tint hover:bg-tier-watch-tint/75 dark:hover:bg-tier-watch-tint/75",
+} as const
+
+/** In the grid layout the whole card takes a border in its tier ink, so the tier stays visible down the card */
+const TIER_CARD_CLASS = {
+	down: "border-tier-down/70 dark:border-tier-down/70",
+	warning: "border-tier-warning/70 dark:border-tier-warning/70",
+	watch: "border-tier-watch/80 dark:border-tier-watch/80",
+} as const
 
 /**
  * Sorts tag groups by tag name when sorting by system. Systems without tags have no value
@@ -337,8 +351,16 @@ export default function SystemsTable() {
 						<CardTitle className="mb-2">
 							<Trans>All Systems</Trans>
 						</CardTitle>
-						<CardDescription className="flex">
-							<Trans>Click on a system to view more information.</Trans>
+						<CardDescription className="flex flex-wrap gap-x-3">
+							<span>
+								<Trans>Up ({upSystemsLength})</Trans>
+							</span>
+							<span className={cn(downSystemsLength > 0 && "font-semibold text-tier-down-ink")}>
+								<Trans>Down ({downSystemsLength})</Trans>
+							</span>
+							<span>
+								<Trans>Paused ({pausedSystemsLength})</Trans>
+							</span>
 						</CardDescription>
 					</div>
 
@@ -409,7 +431,13 @@ export default function SystemsTable() {
 	])
 
 	return (
-		<Card className="w-full px-3 py-5 sm:py-6 sm:px-6">
+		<Card
+			className={cn(
+				"w-full px-3 py-5 sm:py-6 sm:px-6",
+				// system cards in the grid sit straight on the page instead of inside another card
+				viewMode === "grid" && "bg-transparent border-transparent px-0 sm:px-0 py-1 sm:py-2"
+			)}
+		>
 			{CardHead}
 			{viewMode === "table" ? (
 				// table layout
@@ -464,9 +492,9 @@ const AllSystemsTable = memo(
 		isLoading: boolean
 	}) => {
 		// based on all filtered rows rather than the current page, so every page uses the same height
-		const rowHeight = table.getPrePaginationRowModel().rows.length > 10 ? 56 : 60
+		const rowHeight = table.getPrePaginationRowModel().rows.length > 10 ? 44 : 48
 		return (
-			<div className="max-w-full relative overflow-auto border rounded-md">
+			<div className="max-w-full relative overflow-auto border-y">
 				<table className="text-sm w-full h-full">
 					<SystemsTableHead table={table} />
 					<TableBody onMouseEnter={preloadSystemDetail}>
@@ -524,13 +552,16 @@ const SystemTableRow = memo(
 	({ row, rowHeight, colLength }: { row: Row<SystemRecord>; rowHeight: number; colLength: number }) => {
 		const system = row.original
 		const { t } = useLingui()
+		const tier = useSystemTier(system)
 		return useMemo(() => {
 			return (
 				<TableRow
 					// data-state={row.getIsSelected() && "selected"}
-					className={cn("cursor-pointer transition-opacity relative safari:transform-3d", {
-						"opacity-50": system.status === SystemStatus.Paused,
-					})}
+					className={cn(
+						"cursor-pointer transition-opacity relative safari:transform-3d",
+						tier && TIER_ROW_CLASS[tier],
+						system.status === SystemStatus.Paused && "text-muted-foreground"
+					)}
 				>
 					{row.getVisibleCells().map((cell, i) => (
 						<TableCell
@@ -543,18 +574,14 @@ const SystemTableRow = memo(
 							className={cn("py-0 ps-4.5", i === 0 && isInGroup(row) && "ps-10.5")}
 						>
 							{i === 0 && isInGroup(row) && (
-								// paused rows are already at half opacity, so this keeps the bar even along the group
-								<TagGroupBar
-									tag={String(row.getParentRow()?.groupingValue)}
-									className={system.status === SystemStatus.Paused ? undefined : "opacity-50"}
-								/>
+								<TagGroupBar tag={String(row.getParentRow()?.groupingValue)} className="opacity-50" />
 							)}
 							{flexRender(cell.column.columnDef.cell, cell.getContext())}
 						</TableCell>
 					))}
 				</TableRow>
 			)
-		}, [system, system.status, colLength, rowHeight, t])
+		}, [system, system.status, tier, colLength, rowHeight, t])
 	}
 )
 
@@ -562,6 +589,7 @@ const SystemCard = memo(
 	({ row, table, colLength }: { row: Row<SystemRecord>; table: TableType<SystemRecord>; colLength: number }) => {
 		const system = row.original
 		const { t } = useLingui()
+		const tier = useSystemTier(system)
 
 		return useMemo(() => {
 			return (
@@ -569,18 +597,22 @@ const SystemCard = memo(
 					onMouseEnter={preloadSystemDetail}
 					key={system.id}
 					className={cn(
-						"cursor-pointer hover:shadow-md transition-all bg-transparent w-full dark:border-border duration-200 relative",
-						{
-							"opacity-50": system.status === SystemStatus.Paused,
-						}
+						"cursor-pointer hover:shadow-md transition-all bg-card w-full dark:border-border duration-200 relative",
+						tier && TIER_CARD_CLASS[tier],
+						system.status === SystemStatus.Paused && "text-muted-foreground"
 					)}
 				>
-					<CardHeader className="py-1 ps-4 pe-2 bg-muted/30 border-b border-border/60">
+					<CardHeader
+						className={cn(
+							"py-1 ps-4 pe-2 border-b border-border/60 rounded-t-[inherit]",
+							tier ? TIER_ROW_CLASS[tier].split(" ")[0] : "bg-muted/30"
+						)}
+					>
 						<div className="flex items-center gap-1 w-full overflow-hidden">
-							<h3 className="text-primary/90 min-w-0 flex-1 gap-2.5 font-semibold">
+							<h3 className="min-w-0 flex-1 gap-2.5 font-semibold">
 								<div className="flex items-center gap-2.5 min-w-0 flex-1">
-									<IndicatorDot system={system} />
-									<span className="text-[.95em]/normal tracking-normal text-primary/90 truncate">{system.name}</span>
+									<SystemStatusDot system={system} />
+									<span className="text-[.95em]/normal tracking-normal truncate">{system.name}</span>
 									{/* up to half the width, so tags don't run under the buttons or hide the name */}
 									<SystemTags
 										tags={getUngroupedTags(row)}
@@ -643,6 +675,6 @@ const SystemCard = memo(
 					</Link>
 				</Card>
 			)
-		}, [system, colLength, t])
+		}, [system, tier, colLength, t])
 	}
 )

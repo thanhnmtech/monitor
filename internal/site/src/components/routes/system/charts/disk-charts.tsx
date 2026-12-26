@@ -292,13 +292,13 @@ export function DiskIOChart({ systemData, extraFsName }: { systemData: SystemDat
 					{
 						label: t({ message: "Write", comment: "Disk write" }),
 						dataKey: writeFn,
-						color: 3,
+						color: "var(--chart-io-write)",
 						opacity: 0.3,
 					},
 					{
 						label: t({ message: "Read", comment: "Disk read" }),
 						dataKey: readFn,
-						color: 1,
+						color: 4,
 						opacity: 0.3,
 					},
 				]}
@@ -349,7 +349,7 @@ export function DiskUtilizationChart({ systemData, extraFsName }: { systemData: 
 					{
 						label: t({ message: "Utilization", context: "Disk I/O utilization" }),
 						dataKey: utilFn,
-						color: 1,
+						color: 4,
 						opacity: 0.4,
 					},
 				]}

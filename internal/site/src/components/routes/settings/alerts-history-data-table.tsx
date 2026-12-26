@@ -275,7 +275,7 @@ export default function AlertsHistoryDataTable() {
 					<TableSettingsMenu table={table} />
 				</div>
 			</div>
-			<div className="rounded-md border overflow-x-auto whitespace-nowrap">
+			<div className="border-y overflow-x-auto whitespace-nowrap">
 				<Table>
 					<TableHeader>
 						{table.getHeaderGroups().map((headerGroup) => (

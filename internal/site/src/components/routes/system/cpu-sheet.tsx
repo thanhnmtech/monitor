@@ -96,21 +96,21 @@ export default memo(function CpuCoresSheet({
 		{
 			label: "IRQ",
 			dataKey: ({ stats }: SystemStatsRecord) => stats?.cpub?.[5],
-			color: "hsl(195, 70%, 50%)",
+			color: "var(--chart-6)",
 			opacity: 0.35,
 			stackId: "a",
 		},
 		{
 			label: "SoftIRQ",
 			dataKey: ({ stats }: SystemStatsRecord) => stats?.cpub?.[6],
-			color: "hsl(50, 80%, 52%)",
+			color: "var(--chart-7)",
 			opacity: 0.35,
 			stackId: "a",
 		},
 		{
 			label: "Nice",
 			dataKey: ({ stats }: SystemStatsRecord) => stats?.cpub?.[7],
-			color: "hsl(300, 60%, 55%)",
+			color: "var(--chart-8)",
 			opacity: 0.35,
 			stackId: "a",
 		},
@@ -120,7 +120,7 @@ export default memo(function CpuCoresSheet({
 				const total = stats?.cpub?.reduce((acc, curr) => acc + curr, 0) ?? 0
 				return total > 0 ? Math.max(0, 100 - total) : null
 			},
-			color: `hsl(80, 65%, 52%)`,
+			color: "var(--chart-9)",
 			opacity: 0.35,
 			stackId: "a",
 		},
